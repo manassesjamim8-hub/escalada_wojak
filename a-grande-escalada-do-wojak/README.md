@@ -1,3 +1,4 @@
+![Capa do Projeto](capa.png)
 # 🏔️ A Grande Escalada do Wojak — Produtividade Gamificada
 
 Aplicativo web completo de gamificação de tarefas e hábitos da vida real com curva exponencial de XP de longo prazo, 12 arquétipos evolutivos em SVG vetorial, 30 rivais dinâmicos no ranking, sistema de atributos RPG, chefe semanal, Pomodoro integrado, loja de dopamina controlada e sala de troféus.
