@@ -1,0 +1,75 @@
+body {
+      background-color: #090b10;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism & Scrollbar */
+    .glass {
+      background: rgba(17, 22, 34, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(22, 28, 44, 0.85), rgba(13, 17, 27, 0.92));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #263045;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b4b6b;
+    }
+
+    /* Tier Aura Glows */
+    .aura-chorume { box-shadow: 0 0 28px rgba(113, 113, 122, 0.25); border-color: rgba(113, 113, 122, 0.45); }
+    .aura-madrugada { box-shadow: 0 0 28px rgba(59, 130, 246, 0.28); border-color: rgba(59, 130, 246, 0.45); }
+    .aura-sol { box-shadow: 0 0 28px rgba(34, 197, 94, 0.3); border-color: rgba(34, 197, 94, 0.45); }
+    .aura-dopamina { box-shadow: 0 0 28px rgba(14, 165, 233, 0.32); border-color: rgba(14, 165, 233, 0.5); }
+    .aura-boleto { box-shadow: 0 0 28px rgba(16, 185, 129, 0.32); border-color: rgba(16, 185, 129, 0.5); }
+    .aura-academia { box-shadow: 0 0 30px rgba(249, 115, 22, 0.35); border-color: rgba(249, 115, 22, 0.55); }
+    .aura-erudito { box-shadow: 0 0 32px rgba(168, 85, 247, 0.38); border-color: rgba(168, 85, 247, 0.55); }
+    .aura-oraculo { box-shadow: 0 0 34px rgba(236, 72, 153, 0.4); border-color: rgba(236, 72, 153, 0.55); }
+    .aura-chad { box-shadow: 0 0 38px rgba(234, 179, 8, 0.45); border-color: rgba(234, 179, 8, 0.65); }
+    .aura-cripto { box-shadow: 0 0 40px rgba(245, 158, 11, 0.48); border-color: rgba(245, 158, 11, 0.7); }
+    .aura-monge { box-shadow: 0 0 42px rgba(192, 132, 252, 0.5); border-color: rgba(216, 180, 254, 0.75); }
+    .aura-singularidade {
+      box-shadow: 0 0 45px rgba(139, 92, 246, 0.55), 0 0 80px rgba(236, 72, 153, 0.3);
+      border-color: rgba(244, 114, 182, 0.8);
+    }
+
+    /* Floating XP text animation */
+    @keyframes floatUpFade {
+      0% { transform: translateY(0) scale(0.9); opacity: 1; }
+      100% { transform: translateY(-55px) scale(1.15); opacity: 0; }
+    }
+    .xp-floater {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-weight: 800;
+      animation: floatUpFade 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Cosmic gradient text */
+    .text-cosmic {
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #f43f5e, #fbbf24, #38bdf8);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 4s linear infinite;
+    }
