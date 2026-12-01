@@ -73,3 +73,219 @@ body {
       -webkit-text-fill-color: transparent;
       animation: shimmer 4s linear infinite;
     }
+
+    /* Anti-Cheat & Honor Badge + Subtasks */
+    .honor-verified {
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
+    }
+    .honor-flagged {
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.3);
+    }
+
+    /* Roulette Wheel & Accessory Overlay */
+    .roulette-wheel {
+      transition: transform 4.2s cubic-bezier(0.12, 0.85, 0.22, 1);
+    }
+    .github-cell {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+    }
+
+    /* Extended 20-Archetype Auras */
+    .aura-cafe { box-shadow: 0 0 28px rgba(217, 119, 6, 0.28); border-color: rgba(217, 119, 6, 0.45); }
+    .aura-amanhecer { box-shadow: 0 0 28px rgba(56, 189, 248, 0.30); border-color: rgba(56, 189, 248, 0.48); }
+    .aura-rotina { box-shadow: 0 0 28px rgba(99, 102, 241, 0.30); border-color: rgba(99, 102, 241, 0.48); }
+    .aura-zen { box-shadow: 0 0 28px rgba(16, 185, 129, 0.32); border-color: rgba(16, 185, 129, 0.50); }
+    .aura-engenheiro { box-shadow: 0 0 30px rgba(6, 182, 212, 0.34); border-color: rgba(6, 182, 212, 0.52); }
+    .aura-estoico { box-shadow: 0 0 32px rgba(251, 146, 60, 0.38); border-color: rgba(251, 146, 60, 0.58); }
+    .aura-imperador { box-shadow: 0 0 38px rgba(250, 204, 21, 0.48); border-color: rgba(250, 204, 21, 0.68); }
+    .aura-arquiteto { box-shadow: 0 0 42px rgba(139, 92, 246, 0.50); border-color: rgba(139, 92, 246, 0.72); }
+
+
+    /* Living Aura Breathing Animation & Redesigned UI Helpers */
+    @keyframes auraBreathe {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.018); filter: brightness(1.08); }
+    }
+    .aura-breathe {
+      animation: auraBreathe 3.8s ease-in-out infinite;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+/* ==================== V7 THEMES & PRESTIGE TIERS ==================== */
+body.theme-gold {
+  background: radial-gradient(circle at top, #1f1708 0%, #090b10 65%);
+}
+body.theme-gold .glass-card {
+  border-color: rgba(250, 204, 21, 0.28);
+}
+
+body.theme-matrix {
+  background: radial-gradient(circle at top, #041d11 0%, #050807 65%);
+}
+body.theme-matrix .glass-card {
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+body.theme-cyberpunk {
+  background: radial-gradient(circle at top, #220a2e 0%, #090b10 65%);
+}
+body.theme-cyberpunk .glass-card {
+  border-color: rgba(236, 72, 153, 0.32);
+}
+
+@keyframes shimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+.text-gold-legend {
+  background: linear-gradient(90deg, #fde047, #f59e0b, #fef08a, #d97706);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 3.5s linear infinite;
+}
+
+.tier-elite-fx::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(from 0deg, transparent, rgba(255,255,255,0.06), transparent 35%);
+  animation: spinSlow 10s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+
+.tier-legend-ring {
+  background: linear-gradient(135deg, #facc15, #f97316, #fde047);
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.45);
+}
+
+.tier-cosmic-ring {
+  background: linear-gradient(135deg, #38bdf8, #a855f7, #ec4899, #facc15);
+  box-shadow: 0 0 30px rgba(168, 85, 247, 0.55);
+}
+
+/* ==================== V8 PSYCHOLOGICAL & VISUAL JUICE ==================== */
+/* Flying Loot Orbs (XP & Coins magnet) */
+.flying-orb {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: none;
+  font-size: 16px;
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.85));
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.72s ease-in;
+}
+
+@keyframes hudPulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.28); filter: brightness(1.4); }
+  100% { transform: scale(1); }
+}
+.hud-pop {
+  animation: hudPulse 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Fever Mode (Combo x3+ Fire Vignette) */
+body.fever-mode::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+  box-shadow: inset 0 0 70px rgba(249, 115, 22, 0.32), inset 0 0 24px rgba(239, 68, 68, 0.28);
+  animation: feverPulse 1.8s ease-in-out infinite;
+}
+@keyframes feverPulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* Boss Hit Flash & Shake */
+@keyframes bossShakeHit {
+  0%, 100% { transform: translateX(0) scale(1); filter: brightness(1); }
+  20% { transform: translateX(-8px) rotate(-6deg) scale(1.15); filter: brightness(2.4) saturate(2); }
+  45% { transform: translateX(8px) rotate(6deg) scale(1.1); filter: hue-rotate(-40deg) brightness(1.8); }
+  70% { transform: translateX(-5px) rotate(-3deg); }
+}
+.boss-hit-anim {
+  display: inline-block;
+  animation: bossShakeHit 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+/* Holographic Foil 3D Parallax on Character Portrait */
+.holo-card-container {
+  transform-style: preserve-3d;
+  transition: transform 0.14s ease-out;
+}
+.holo-foil-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0;
+  mix-blend-mode: color-dodge;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(56, 189, 248, 0.25) 28%,
+    rgba(236, 72, 153, 0.22) 52%,
+    transparent 75%
+  );
+  transition: opacity 0.25s ease;
+}
+.holo-card-container:hover .holo-foil-overlay {
+  opacity: 1;
+}
+
+/* Loss Aversion: At-Risk Wojak State (after 20:00 with 0 tasks) */
+.wojak-at-risk #main-wojak-avatar {
+  filter: grayscale(0.88) brightness(0.72) contrast(1.15);
+  transition: filter 0.6s ease;
+}
+.wojak-at-risk {
+  border-color: rgba(239, 68, 68, 0.75) !important;
+  box-shadow: 0 0 32px rgba(239, 68, 68, 0.35) !important;
+}
+
+/* Zeigarnik Near-Completion Glow */
+@keyframes zeigarnikGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(250, 204, 21, 0.5); }
+  50% { box-shadow: 0 0 18px rgba(249, 115, 22, 0.95); }
+}
+.zeigarnik-bar {
+  background: linear-gradient(90deg, #f59e0b, #fde047, #f97316) !important;
+  animation: zeigarnikGlow 1.3s ease-in-out infinite;
+}
+
+/* Morph Reveal Animation in Level Up Modal */
+@keyframes morphFlash {
+  0% { transform: scale(0.75) rotate(-6deg); filter: brightness(2.5) blur(4px); opacity: 0; }
+  60% { transform: scale(1.06) rotate(1deg); filter: brightness(1.3) blur(0); opacity: 1; }
+  100% { transform: scale(1) rotate(0); filter: brightness(1); opacity: 1; }
+}
+.morph-reveal-anim {
+  animation: morphFlash 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Chaos Chest Shake */
+@keyframes chestShake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-10deg) scale(1.08); }
+  50% { transform: rotate(10deg) scale(1.12); }
+  75% { transform: rotate(-6deg) scale(1.06); }
+}
+.chest-shake-anim {
+  animation: chestShake 0.35s ease-in-out;
+}

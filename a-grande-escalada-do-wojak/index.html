@@ -41,6 +41,8 @@
       }
     };
   </script>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#090b10" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
@@ -65,6 +67,9 @@
             <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
               Wojak RPG
             </span>
+            <span id="header-vip-badge" class="hidden items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40">
+              👑 VIP
+            </span>
           </div>
           <p id="header-rank-subtitle" class="text-xs text-slate-400 font-medium mt-0.5">Nível 1 • Resto de Chorume Digital</p>
         </div>
@@ -72,25 +77,39 @@
 
       <!-- Desktop Navigation Tabs -->
       <nav class="hidden lg:flex items-center gap-1 bg-slate-900/80 p-1 rounded-2xl border border-slate-800">
-        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
           <span>⚔️</span> Missões
         </button>
-        <button data-tab="escalada" onclick="switchTab('escalada')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
-          <span>🏔️</span> Escalada 1-100
+        <button data-tab="escalada" onclick="switchTab('escalada')" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+          <span>🏔️</span> Escalada
         </button>
-        <button data-tab="ranking" onclick="switchTab('ranking')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
-          <span>🏆</span> Ranking & Rivais
+        <button data-tab="roleta" onclick="switchTab('roleta')" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+          <span>🎰</span> Roleta
         </button>
-        <button data-tab="loja" onclick="switchTab('loja')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
-          <span>🛒</span> Loja Dopamina
+        <button data-tab="ranking" onclick="switchTab('ranking')" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+          <span>🏆</span> Ranking
         </button>
-        <button data-tab="stats" onclick="switchTab('stats')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
-          <span>📊</span> Conquistas
+        <button data-tab="loja" onclick="switchTab('loja')" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+          <span>🛒</span> Loja
+        </button>
+        <button data-tab="perfil" onclick="switchTab('perfil')" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+          <span>👤</span> Perfil
         </button>
       </nav>
 
       <!-- Right Status Pills -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <!-- Floating Active Pomodoro Pill (visible whenever timer is running or paused mid-session) -->
+        <button id="floating-pomo-pill" onclick="togglePomodoro()" title="Clique para Pausar/Retomar o Foco" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-xs font-black shadow-lg shadow-cyan-500/15 hover:bg-cyan-500/30 transition animate-pulse">
+          <span>⏱️</span>
+          <span id="floating-pomo-time" class="font-mono">25:00</span>
+        </button>
+        <!-- Fever Mode Combo Pill -->
+        <div id="fever-combo-pill" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-orange-500/25 to-red-500/25 border border-orange-400/60 text-orange-200 text-xs font-black shadow-lg shadow-orange-500/20 animate-bounce">
+          <span>🔥</span>
+          <span id="fever-combo-text">COMBO x3</span>
+        </div>
+
         <!-- Streak Pill -->
         <div id="streak-badge" title="Dias seguidos cumprindo tarefas" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-extrabold cursor-pointer hover:bg-amber-500/20 transition" onclick="showStreakInfo()">
           <span class="text-sm">🔥</span>
@@ -105,9 +124,26 @@
           <span class="hidden sm:inline text-[10px] font-bold text-emerald-400/80">$WOJAK</span>
         </div>
 
+        <!-- Roulette Tickets Pill -->
+        <div title="Tickets da Roleta de Adereços" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-purple-500/15 border border-purple-500/35 text-purple-300 text-xs font-extrabold cursor-pointer hover:bg-purple-500/25 transition" onclick="switchTab('roleta')">
+          <span class="text-sm">🎟️</span>
+          <span id="header-tickets">1</span>
+        </div>
+
+                <!-- Anti-Cheat Honor Pill -->
+        <div id="honor-badge-pill" title="Índice de Integridade & Anti-Burla" onclick="openHonorModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold cursor-pointer hover:bg-emerald-500/20 transition">
+          <span class="text-sm">🛡️</span>
+          <span id="header-honor-score">100%</span>
+        </div>
+
         <!-- Sound Toggle -->
         <button id="sound-toggle-btn" onclick="toggleSound()" title="Ativar/Silenciar Efeitos Sonoros" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-300 transition">
           🔊
+        </button>
+
+        <!-- VIP Pass Button -->
+        <button onclick="openVipModal()" aria-label="Passe Chad VIP e Temas" title="Passe Chad VIP & Temas" class="p-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-xs font-extrabold transition">
+          👑
         </button>
 
         <!-- Settings / Demo Mode Button -->
@@ -117,25 +153,29 @@
       </div>
     </div>
 
-    <!-- Mobile Bottom-Style Scrollable Nav Bar inside Header -->
-    <div class="lg:hidden flex items-center justify-around border-t border-slate-800/80 bg-slate-950/90 px-2 py-1.5 overflow-x-auto gap-1">
-      <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold flex flex-col items-center gap-0.5 whitespace-nowrap">
-        <span>⚔️</span><span>Missões</span>
-      </button>
-      <button data-tab="escalada" onclick="switchTab('escalada')" class="nav-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold flex flex-col items-center gap-0.5 whitespace-nowrap">
-        <span>🏔️</span><span>Escalada</span>
-      </button>
-      <button data-tab="ranking" onclick="switchTab('ranking')" class="nav-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold flex flex-col items-center gap-0.5 whitespace-nowrap">
-        <span>🏆</span><span>Ranking</span>
-      </button>
-      <button data-tab="loja" onclick="switchTab('loja')" class="nav-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold flex flex-col items-center gap-0.5 whitespace-nowrap">
-        <span>🛒</span><span>Loja</span>
-      </button>
-      <button data-tab="stats" onclick="switchTab('stats')" class="nav-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold flex flex-col items-center gap-0.5 whitespace-nowrap">
-        <span>📊</span><span>Status</span>
-      </button>
-    </div>
   </header>
+
+  <!-- Fixed Bottom Mobile Navigation Dock -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass border-t border-slate-800/90 px-1.5 py-1.5 flex items-center justify-around gap-1 shadow-2xl">
+    <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn flex-1 py-1.5 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center gap-0.5 whitespace-nowrap">
+      <span class="text-sm">⚔️</span><span>Missões</span>
+    </button>
+    <button data-tab="escalada" onclick="switchTab('escalada')" class="nav-btn flex-1 py-1.5 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center gap-0.5 whitespace-nowrap">
+      <span class="text-sm">🏔️</span><span>Escalada</span>
+    </button>
+    <button data-tab="roleta" onclick="switchTab('roleta')" class="nav-btn flex-1 py-1.5 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center gap-0.5 whitespace-nowrap">
+      <span class="text-sm">🎰</span><span>Roleta</span>
+    </button>
+    <button data-tab="ranking" onclick="switchTab('ranking')" class="nav-btn flex-1 py-1.5 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center gap-0.5 whitespace-nowrap">
+      <span class="text-sm">🏆</span><span>Ranking</span>
+    </button>
+    <button data-tab="loja" onclick="switchTab('loja')" class="nav-btn flex-1 py-1.5 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center gap-0.5 whitespace-nowrap">
+      <span class="text-sm">🛒</span><span>Loja</span>
+    </button>
+    <button data-tab="perfil" onclick="switchTab('perfil')" class="nav-btn flex-1 py-1.5 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center gap-0.5 whitespace-nowrap">
+      <span class="text-sm">👤</span><span>Perfil</span>
+    </button>
+  </nav>
 
   <!-- Active Buff Banner (if any) -->
   <div id="active-buff-banner" class="hidden bg-gradient-to-r from-indigo-600/30 via-purple-600/30 to-pink-600/30 border-b border-purple-500/30 py-1.5 px-4 text-center text-xs font-bold text-purple-200">
@@ -149,238 +189,298 @@
   </div>
 
   <!-- Main Content Area -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-24 lg:pb-8">
 
     <!-- ==================== TAB 1: DASHBOARD & MISSÕES ==================== -->
-    <section id="tab-dashboard" class="tab-section space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <section id="tab-dashboard" class="tab-section space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-        <!-- LEFT COLUMN: WOJAK CHARACTER CARD, ATTRIBUTES & BOSS (4 cols) -->
-        <div class="lg:col-span-4 space-y-6">
+        <!-- LEFT COLUMN: WOJAK HERO CARD + COMPACT HUB WIDGETS (5 cols) -->
+        <div class="lg:col-span-5 space-y-4">
 
-          <!-- Character Profile Card -->
+          <!-- Character Profile Card (Clean & Focused) -->
           <div id="character-card" class="glass-card rounded-3xl p-5 border-2 transition-all duration-500 aura-chorume relative overflow-hidden">
             <!-- Top Badge Row -->
-            <div class="flex items-center justify-between mb-3 relative z-10">
-              <span id="char-league-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">
+            <div class="flex items-center justify-between gap-1.5 mb-3 relative z-10">
+              <span id="char-league-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700 truncate">
                 Liga Chorume
               </span>
-              <button onclick="openEditProfileModal()" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 bg-slate-800/70 px-2.5 py-1 rounded-lg border border-slate-700/70 transition">
-                ✏️ <span id="char-username-display">Anon_Iniciante</span>
-              </button>
-            </div>
-
-            <!-- Wojak Portrait Frame -->
-            <div class="relative mx-auto w-48 h-48 sm:w-52 sm:h-52 rounded-2xl overflow-hidden border-2 border-white/15 shadow-2xl bg-slate-950 flex items-center justify-center my-2 group">
-              <div id="main-wojak-avatar" class="w-full h-full transition-transform duration-500 group-hover:scale-105"></div>
-              <div class="absolute bottom-2 right-2 bg-slate-950/90 backdrop-blur-md px-2.5 py-1 rounded-xl border border-white/15 text-xs font-black text-white shadow-lg">
-                NV. <span id="char-level-num" class="text-indigo-400">1</span>
-              </div>
-              <div id="prestige-badge" class="hidden absolute top-2 left-2 bg-gradient-to-r from-amber-500 to-pink-500 px-2 py-0.5 rounded-lg text-[10px] font-black text-white uppercase shadow">
-                Ascensão I
+              <div class="flex items-center gap-1.5">
+                <button onclick="openShareCardModal()" title="Gerar Card Compartilhável" class="text-xs text-indigo-300 hover:text-white flex items-center gap-1 bg-indigo-500/15 hover:bg-indigo-500/30 px-2.5 py-1 rounded-lg border border-indigo-500/30 transition font-bold">
+                  📸 <span>Card</span>
+                </button>
+                <button onclick="openEditProfileModal()" class="text-xs text-slate-300 hover:text-white flex items-center gap-1 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/80 transition font-semibold">
+                  ✏️ <span id="char-username-display">Guerreiro_Anon</span>
+                </button>
               </div>
             </div>
 
-            <!-- Title & Lore -->
-            <div class="text-center mt-3 relative z-10">
-              <h2 id="char-archetype-title" class="font-display font-black text-xl sm:text-2xl tracking-tight text-white uppercase">
-                Resto de Chorume Digital
-              </h2>
-              <p id="char-archetype-quote" class="text-xs text-slate-400 italic mt-1 px-2">
-                "Mais um dia rolando o feed às 3 da manhã... mas hoje começa a virada."
-              </p>
+            <!-- Horizontal Hero Header on Mobile, Centered Showcase on Desktop -->
+            <div class="flex sm:flex-col items-center gap-4 sm:gap-2">
+              <!-- Wojak Portrait Frame with Living Aura Pulse & Prestige Rings -->
+              <div id="avatar-ring-wrapper" class="relative p-0.5 rounded-2xl shrink-0">
+                <span id="char-tier-crown" class="hidden absolute -top-3 -right-2 z-20 text-xl drop-shadow">👑</span>
+                <div id="char-cosmic-stars" class="hidden absolute inset-0 z-10 pointer-events-none bg-[radial-gradient(circle,rgba(255,255,255,0.22)_1px,transparent_1px)] [background-size:14px_14px] opacity-60"></div>
+                <div id="wojak-holo-box" class="holo-card-container relative w-28 h-28 sm:w-48 sm:h-48 rounded-2xl overflow-hidden border-2 border-white/15 shadow-2xl bg-slate-950 flex items-center justify-center shrink-0 group aura-breathe">
+                  <div class="holo-foil-overlay"></div>
+                  <div id="main-wojak-avatar" class="w-full h-full transition-transform duration-500 group-hover:scale-105"></div>
+                  <div class="absolute bottom-1.5 right-1.5 bg-slate-950/90 backdrop-blur-md px-2 py-0.5 rounded-lg border border-white/15 text-[11px] font-black text-white shadow-lg">
+                    NV. <span id="char-level-num" class="text-indigo-400">1</span>
+                  </div>
+                  <div id="prestige-badge" class="hidden absolute top-1.5 left-1.5 bg-gradient-to-r from-amber-500 to-pink-500 px-2 py-0.5 rounded-lg text-[9px] font-black text-white uppercase shadow">
+                    Ascensão I
+                  </div>
+                </div>
+              </div>
+
+              <!-- Title & Lore -->
+              <div class="text-left sm:text-center flex-1 min-w-0 relative z-10">
+                <h2 id="char-archetype-title" class="font-display font-black text-lg sm:text-2xl tracking-tight text-white uppercase leading-tight">
+                  Resto de Chorume Digital
+                </h2>
+                <p id="char-archetype-quote" class="text-xs text-slate-400 italic mt-1 line-clamp-3 sm:px-2">
+                  "Preso no algoritmo às 3h da manhã, olheiras fundas e zero dopamina natural. O fundo do poço é o trampolim."
+                </p>
+              </div>
             </div>
 
             <!-- XP Progress Bar -->
-            <div class="mt-5 bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800/90">
+            <div class="mt-4 bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800/90">
               <div class="flex justify-between items-end text-xs mb-1.5">
                 <span class="font-bold text-slate-300">Progresso de Nível</span>
                 <span class="font-mono font-bold text-indigo-400">
-                  <span id="xp-current-text">0</span> / <span id="xp-needed-text">150</span> XP
+                  <span id="xp-current-text">0</span> / <span id="xp-needed-text">109</span> XP
                 </span>
               </div>
-              <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden p-0.5 border border-slate-800">
+              <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden p-0.5 border border-slate-800">
                 <div id="xp-progress-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-500 relative" style="width: 0%">
                   <div class="absolute inset-0 bg-white/20 animate-pulse"></div>
                 </div>
               </div>
               <div class="flex justify-between items-center text-[11px] text-slate-400 mt-2">
-                <span>Bônus Streak: <strong id="streak-bonus-label" class="text-amber-400">+10% XP</strong></span>
+                <span>Streak: <strong id="streak-bonus-label" class="text-amber-400">+10% XP</strong></span>
                 <span>Total: <strong id="total-xp-label" class="text-slate-200">0 XP</strong></span>
               </div>
-            </div>
-
-            <!-- 4 RPG Attributes -->
-            <div class="mt-4 space-y-2.5">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex justify-between">
-                <span>Atributos de Evolução</span>
-                <span class="text-slate-500">Nível de Atributo</span>
+              <div class="mt-2 pt-2 border-t border-slate-800/80 flex justify-between items-center text-[11px] gap-2">
+                <span class="text-slate-400 shrink-0">Próximo Marco:</span>
+                <span id="next-milestone-label" class="font-bold text-purple-300 truncate">Nv. 3 • +1 🎟️ Ticket</span>
               </div>
-
-              <!-- Shape -->
-              <div class="bg-slate-900/70 p-2.5 rounded-xl border border-slate-800/80">
-                <div class="flex justify-between text-xs font-bold mb-1">
-                  <span class="text-rose-400 flex items-center gap-1.5">💪 Shape & Saúde</span>
-                  <span id="attr-shape-lvl" class="text-slate-300">Nv. 1</span>
-                </div>
-                <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
-                  <div id="attr-shape-bar" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 10%"></div>
-                </div>
-              </div>
-
-              <!-- Intelecto -->
-              <div class="bg-slate-900/70 p-2.5 rounded-xl border border-slate-800/80">
-                <div class="flex justify-between text-xs font-bold mb-1">
-                  <span class="text-sky-400 flex items-center gap-1.5">🧠 Intelecto & Estudo</span>
-                  <span id="attr-intelecto-lvl" class="text-slate-300">Nv. 1</span>
-                </div>
-                <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
-                  <div id="attr-intelecto-bar" class="h-full bg-sky-500 rounded-full transition-all duration-500" style="width: 10%"></div>
-                </div>
-              </div>
-
-              <!-- Grind -->
-              <div class="bg-slate-900/70 p-2.5 rounded-xl border border-slate-800/80">
-                <div class="flex justify-between text-xs font-bold mb-1">
-                  <span class="text-emerald-400 flex items-center gap-1.5">💰 Grind & Finanças</span>
-                  <span id="attr-grind-lvl" class="text-slate-300">Nv. 1</span>
-                </div>
-                <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
-                  <div id="attr-grind-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 10%"></div>
-                </div>
-              </div>
-
-              <!-- Aura -->
-              <div class="bg-slate-900/70 p-2.5 rounded-xl border border-slate-800/80">
-                <div class="flex justify-between text-xs font-bold mb-1">
-                  <span class="text-amber-400 flex items-center gap-1.5">☀️ Aura & Mente</span>
-                  <span id="attr-aura-lvl" class="text-slate-300">Nv. 1</span>
-                </div>
-                <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
-                  <div id="attr-aura-bar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 10%"></div>
-                </div>
+              <div id="zeigarnik-hint" class="hidden mt-2 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-[11px] font-extrabold text-amber-200 text-center animate-pulse">
+                🔥 FALTA POUCO PARA EVOLUIR!
               </div>
             </div>
           </div>
 
-          <!-- Weekly Boss Raid Card -->
-          <div class="glass-card rounded-3xl p-5 border border-red-500/30 relative overflow-hidden">
-            <div class="flex items-center justify-between mb-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-500/20 text-red-300 border border-red-500/30">
-                👹 Chefe da Semana
-              </span>
-              <span class="text-xs font-bold text-amber-300">Recompensa: +350 🪙</span>
+          <!-- COMPACT WIDGET HUB (Eliminates Long Vertical Scroll) -->
+          <div class="glass-card rounded-3xl p-4 border border-slate-800/90">
+            <!-- Hub Switcher Pills -->
+            <div class="grid grid-cols-4 gap-1 bg-slate-950/90 p-1 rounded-2xl border border-slate-800/80 mb-3.5">
+              <button onclick="switchHubPanel('boss')" data-hub="boss" class="hub-tab-btn py-2 px-1.5 rounded-xl text-[11px] font-extrabold bg-indigo-600 text-white transition flex items-center justify-center gap-1">
+                <span>👹</span><span>Chefe</span>
+              </button>
+              <button onclick="switchHubPanel('rival')" data-hub="rival" class="hub-tab-btn py-2 px-1.5 rounded-xl text-[11px] font-extrabold text-slate-400 hover:text-white transition flex items-center justify-center gap-1">
+                <span>🎯</span><span>Rival</span>
+              </button>
+              <button onclick="switchHubPanel('attrs')" data-hub="attrs" class="hub-tab-btn py-2 px-1.5 rounded-xl text-[11px] font-extrabold text-slate-400 hover:text-white transition flex items-center justify-center gap-1">
+                <span>📊</span><span>Status</span>
+              </button>
+              <button onclick="switchHubPanel('stake')" data-hub="stake" class="hub-tab-btn py-2 px-1.5 rounded-xl text-[11px] font-extrabold text-slate-400 hover:text-white transition flex items-center justify-center gap-1">
+                <span>🤝</span><span>Contrato</span>
+              </button>
             </div>
-            <div class="flex items-center gap-3.5 my-3">
-              <div class="w-14 h-14 rounded-2xl bg-red-950/80 border border-red-500/40 flex items-center justify-center text-3xl shrink-0 shadow-inner">
-                <span id="boss-emoji">🦥</span>
+
+            <!-- HUB PANEL 1: WEEKLY BOSS -->
+            <div id="hub-panel-boss" class="hub-panel space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-500/20 text-red-300 border border-red-500/30">
+                  👹 Chefe da Semana
+                </span>
+                <span class="text-xs font-bold text-amber-300">Prêmio: +350 🪙</span>
               </div>
-              <div class="min-w-0 flex-1">
-                <h3 id="boss-name" class="font-display font-extrabold text-base text-white truncate">O Procrastinador Supremo</h3>
-                <p id="boss-desc" class="text-xs text-slate-400 line-clamp-2">Cada tarefa concluída causa dano crítico neste monstro!</p>
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-red-950/80 border border-red-500/40 flex items-center justify-center text-2xl shrink-0">
+                  <span id="boss-emoji">🦥</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h3 id="boss-name" class="font-display font-extrabold text-sm text-white truncate">O Procrastinador Supremo</h3>
+                  <p id="boss-desc" class="text-[11px] text-slate-400 line-clamp-1">Conclua tarefas reais para causar dano direto!</p>
+                </div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px] font-bold">
+                  <span class="text-red-400">HP Restante</span>
+                  <span class="font-mono text-slate-300"><span id="boss-hp-current">1000</span> / <span id="boss-hp-max">1000</span></span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-red-900/50">
+                  <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-red-600 to-orange-500 rounded-full transition-all duration-500" style="width: 100%"></div>
+                </div>
               </div>
             </div>
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-xs font-bold">
-                <span class="text-red-400">HP do Chefe</span>
-                <span class="font-mono text-slate-300"><span id="boss-hp-current">1000</span> / <span id="boss-hp-max">1000</span></span>
+
+            <!-- HUB PANEL 2: NEXT RIVAL -->
+            <div id="hub-panel-rival" class="hub-panel hidden space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-400">
+                  🎯 Próximo Alvo no Ranking
+                </span>
+                <button onclick="switchTab('ranking')" class="text-[11px] font-bold text-slate-400 hover:text-white underline">
+                  Posição #<span id="user-rank-pos">31</span>
+                </button>
               </div>
-              <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-red-900/50">
-                <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-red-600 to-orange-500 rounded-full transition-all duration-500" style="width: 100%"></div>
+              <div id="next-rival-content" class="flex items-center gap-3">
+                <div id="next-rival-avatar" class="w-12 h-12 rounded-2xl overflow-hidden bg-slate-900 border border-slate-700 shrink-0"></div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <h4 id="next-rival-name" class="font-bold text-white text-sm truncate">Zezinho_Do_Chorume</h4>
+                    <span id="next-rival-lvl" class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-300">Nv. 1</span>
+                  </div>
+                  <p id="next-rival-quote" class="text-[11px] text-slate-400 truncate">"Só mais 5 minutinhos de Reels..."</p>
+                  <p class="text-[11px] font-bold text-amber-300 mt-1">
+                    ⚡ Faltam <span id="next-rival-xp-diff" class="underline">50 XP</span> para assumir #<span id="next-rival-target-pos">30</span>!
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- HUB PANEL 3: 4 RPG ATTRIBUTES -->
+            <div id="hub-panel-attrs" class="hub-panel hidden space-y-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex justify-between items-center">
+                <span>Atributos & Talentos Passivos</span>
+                <span id="passive-talents-summary" class="text-indigo-300">Bônus Ativos</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="bg-slate-900/80 p-2 rounded-xl border border-slate-800">
+                  <div class="flex justify-between text-[11px] font-bold mb-1">
+                    <span class="text-rose-400">💪 Shape</span>
+                    <span id="attr-shape-lvl" class="text-slate-300">Nv. 1</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                    <div id="attr-shape-bar" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 10%"></div>
+                  </div>
+                </div>
+                <div class="bg-slate-900/80 p-2 rounded-xl border border-slate-800">
+                  <div class="flex justify-between text-[11px] font-bold mb-1">
+                    <span class="text-sky-400">🧠 Intelecto</span>
+                    <span id="attr-intelecto-lvl" class="text-slate-300">Nv. 1</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                    <div id="attr-intelecto-bar" class="h-full bg-sky-500 rounded-full transition-all duration-500" style="width: 10%"></div>
+                  </div>
+                </div>
+                <div class="bg-slate-900/80 p-2 rounded-xl border border-slate-800">
+                  <div class="flex justify-between text-[11px] font-bold mb-1">
+                    <span class="text-emerald-400">💰 Grind</span>
+                    <span id="attr-grind-lvl" class="text-slate-300">Nv. 1</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                    <div id="attr-grind-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 10%"></div>
+                  </div>
+                </div>
+                <div class="bg-slate-900/80 p-2 rounded-xl border border-slate-800">
+                  <div class="flex justify-between text-[11px] font-bold mb-1">
+                    <span class="text-amber-400">☀️ Aura</span>
+                    <span id="attr-aura-lvl" class="text-slate-300">Nv. 1</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                    <div id="attr-aura-bar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 10%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- HUB PANEL 4: STAKE CONTRACT & DAILY INTEGRITY CAP -->
+            <div id="hub-panel-stake" class="hub-panel hidden space-y-3">
+              <div class="bg-slate-900/70 p-2.5 rounded-2xl border border-amber-500/25">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">🤝 Contrato de Disciplina (2x)</span>
+                  <span id="stake-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Disponível</span>
+                </div>
+                <div id="stake-widget-body" class="text-xs text-slate-300"></div>
+              </div>
+
+              <div class="bg-slate-900/70 p-2.5 rounded-2xl border border-emerald-500/25">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">🛡️ Foco Diário Íntegro</span>
+                  <span class="text-[11px] font-mono font-bold text-slate-300"><span id="daily-xp-earned-text">0</span> / <span id="daily-xp-cap-text">1200</span> XP</span>
+                </div>
+                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-800 my-1.5">
+                  <div id="daily-xp-cap-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="daily-xp-cap-note" class="text-[10px] text-slate-400 leading-tight">
+                  Proteção anti-farm ativa: rendimento 100% integral dentro do limite saudável.
+                </p>
               </div>
             </div>
           </div>
 
         </div>
 
-        <!-- RIGHT COLUMN: NEXT RIVAL ALERT, POMODORO & TASK MANAGER (8 cols) -->
-        <div class="lg:col-span-8 space-y-6">
+        <!-- RIGHT COLUMN: COMPACT POMODORO BAR + TASK MANAGER (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
 
-          <!-- Top Competitive Banner: Next Rival to Overtake + Pomodoro Mini Widget -->
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-            <!-- Next Rival Overtake Card -->
-            <div class="md:col-span-7 glass-card rounded-3xl p-4 sm:p-5 border border-indigo-500/30 flex flex-col justify-between relative overflow-hidden">
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
-                  🎯 Alvo Imediato no Ranking
-                </span>
-                <button onclick="switchTab('ranking')" class="text-xs font-bold text-slate-400 hover:text-white underline">
-                  Ver Tabela (#<span id="user-rank-pos">42</span>)
-                </button>
+          <!-- Slim Integrated Pomodoro Focus Bar -->
+          <div class="glass-card rounded-3xl px-4 py-3.5 border border-cyan-500/30 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-lg shrink-0">
+                ⏱️
               </div>
-              <div id="next-rival-content" class="flex items-center gap-3.5 my-1">
-                <div id="next-rival-avatar" class="w-14 h-14 rounded-2xl overflow-hidden bg-slate-900 border border-slate-700 shrink-0"></div>
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-2">
-                    <h4 id="next-rival-name" class="font-bold text-white text-sm sm:text-base truncate">Doomer_De_XiqueXique</h4>
-                    <span id="next-rival-lvl" class="px-2 py-0.5 rounded-md bg-slate-800 text-[11px] font-bold text-slate-300">Nv. 2</span>
-                  </div>
-                  <p id="next-rival-quote" class="text-xs text-slate-400 truncate mt-0.5">"Vou começar na segunda-feira..."</p>
-                  <p class="text-xs font-bold text-amber-300 mt-1.5">
-                    ⚡ Faltam <span id="next-rival-xp-diff" class="underline">120 XP</span> para ultrapassar e assumir #<span id="next-rival-target-pos">41</span>!
-                  </p>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-400">Foco Profundo</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">+120 XP</span>
                 </div>
+                <p id="pomodoro-status" class="text-[11px] text-slate-400 truncate">
+                  Conclua 25min focado para ganhar XP e $WOJAK extras!
+                </p>
               </div>
             </div>
 
-            <!-- Integrated Pomodoro Focus Timer -->
-            <div class="md:col-span-5 glass-card rounded-3xl p-4 sm:p-5 border border-cyan-500/30 flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
-                  ⏱️ Modo Foco Profundo
-                </span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">+120 XP / Sessão</span>
+            <div class="flex items-center gap-2.5 ml-auto">
+              <div id="pomodoro-display" class="font-display font-black text-2xl sm:text-3xl text-white tracking-wider">
+                25:00
               </div>
-              <div class="flex items-center justify-between my-2">
-                <div id="pomodoro-display" class="font-display font-black text-3xl sm:text-4xl text-white tracking-wider">
-                  25:00
-                </div>
-                <div class="flex items-center gap-2">
-                  <button id="pomodoro-start-btn" onclick="togglePomodoro()" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs transition shadow-lg shadow-cyan-500/20">
-                    ▶ Focar
-                  </button>
-                  <button onclick="resetPomodoro()" title="Resetar Timer" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">
-                    ↺
-                  </button>
-                </div>
-              </div>
-              <p id="pomodoro-status" class="text-[11px] text-slate-400 truncate">
-                Conclua um ciclo de foco para ganhar XP e $WOJAK extras!
-              </p>
+              <button id="pomodoro-start-btn" onclick="togglePomodoro()" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs transition shadow-lg shadow-cyan-500/20">
+                ▶ Focar
+              </button>
+              <button onclick="resetPomodoro()" title="Resetar Timer" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">
+                ↺
+              </button>
+              <button id="rain-ambient-btn" onclick="toggleRainAmbient()" aria-label="Som de Chuva Ambiente" title="Som de Chuva Ambiente" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs transition">
+                🌧️
+              </button>
             </div>
           </div>
 
           <!-- Add New Task Form Card -->
-          <div class="glass-card rounded-3xl p-5 border border-slate-700/70">
+          <div class="glass-card rounded-3xl p-4 sm:p-5 border border-slate-700/70">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-display font-extrabold text-base sm:text-lg text-white flex items-center gap-2">
+              <h3 class="font-display font-extrabold text-base text-white flex items-center gap-2">
                 <span>➕</span> Nova Missão da Vida Real
               </h3>
-              <span class="text-xs text-slate-400 hidden sm:inline">Transforme disciplina em dopamina pura</span>
+              <span class="text-[11px] text-slate-400 hidden sm:inline">Disciplina → Dopamina</span>
             </div>
 
-            <form id="add-task-form" onsubmit="handleAddTask(event)" class="space-y-3">
-              <div class="flex flex-col sm:flex-row gap-2.5">
+            <form id="add-task-form" onsubmit="handleAddTask(event)" class="space-y-2.5">
+              <div class="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   id="task-title-input"
                   required
-                  placeholder="Ex: Treinar perna na academia, Estudar 1h de programação, Pagar boleto..."
-                  class="flex-1 bg-slate-950/90 border border-slate-700/90 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition"
+                  placeholder="Ex: Treinar na academia, Estudar 1h, Pagar boleto..."
+                  class="flex-1 bg-slate-950/90 border border-slate-700/90 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition"
                 />
                 <button
                   type="submit"
-                  class="px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/25 transition active:scale-95 shrink-0"
+                  class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-indigo-600/25 transition active:scale-95 shrink-0"
                 >
-                  Adicionar Missão
+                  + Criar Missão
                 </button>
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                <!-- Category -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <div>
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Atributo / Área</label>
-                  <select id="task-category-input" class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 outline-none focus:border-indigo-500">
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Atributo</label>
+                  <select id="task-category-input" class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-200 outline-none focus:border-indigo-500">
                     <option value="shape">💪 Shape & Saúde</option>
                     <option value="intelecto">🧠 Intelecto & Estudo</option>
                     <option value="grind">💰 Grind & Finanças</option>
@@ -388,51 +488,55 @@
                   </select>
                 </div>
 
-                <!-- Difficulty -->
                 <div>
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Dificuldade (XP)</label>
-                  <select id="task-difficulty-input" class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 outline-none focus:border-indigo-500">
-                    <option value="facil">🟢 Fácil (+30 XP • +15 🪙)</option>
-                    <option value="media" selected>🔵 Média (+70 XP • +35 🪙)</option>
-                    <option value="dificil">🟣 Difícil (+160 XP • +80 🪙)</option>
-                    <option value="epica">🟡 Épica / Boss (+400 XP • +200 🪙)</option>
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Esforço / XP</label>
+                  <select id="task-difficulty-input" class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-200 outline-none focus:border-indigo-500">
+                    <option value="facil">🟢 Fácil &lt;15min (+30 XP • +15 🪙)</option>
+                    <option value="media" selected>🔵 Média 30-60m (+70 XP • +35 🪙)</option>
+                    <option value="dificil">🟣 Difícil 1-2h (+160 XP • +80 🪙)</option>
+                    <option value="epica">🟡 Épica / Semana (+400 XP • +200 🪙)</option>
                   </select>
                 </div>
 
-                <!-- Frequency -->
                 <div class="col-span-2 sm:col-span-1">
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tipo de Missão</label>
-                  <select id="task-type-input" class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 outline-none focus:border-indigo-500">
-                    <option value="diaria">🔄 Hábito Diário (Reseta todo dia)</option>
-                    <option value="unica">🎯 Missão Única (Pontual)</option>
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Frequência</label>
+                  <select id="task-type-input" class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-200 outline-none focus:border-indigo-500">
+                    <option value="diaria">🔄 Hábito Diário</option>
+                    <option value="unica">🎯 Missão Única</option>
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <input
+                  type="text"
+                  id="task-subtasks-input"
+                  placeholder="Subtarefas opcionais separadas por vírgula (Ex: Aquecer 10min, Treino A, Alongar)"
+                  class="w-full bg-slate-950/70 border border-slate-800/90 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-xs text-slate-200 placeholder-slate-500 outline-none transition"
+                />
               </div>
             </form>
           </div>
 
           <!-- Task List Filters & Container -->
-          <div class="glass-card rounded-3xl p-5 border border-slate-800">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div>
-                <h3 class="font-display font-extrabold text-lg text-white flex items-center gap-2">
-                  <span>📋</span> Quadro de Missões Ativas
-                  <span id="tasks-counter-badge" class="px-2 py-0.5 rounded-full text-xs bg-slate-800 text-slate-300 font-bold">0/0</span>
-                </h3>
-              </div>
+          <div class="glass-card rounded-3xl p-4 sm:p-5 border border-slate-800">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3.5">
+              <h3 class="font-display font-extrabold text-base sm:text-lg text-white flex items-center gap-2">
+                <span>📋</span> Quadro de Missões
+                <span id="tasks-counter-badge" class="px-2 py-0.5 rounded-full text-xs bg-slate-800 text-slate-300 font-bold">0/0</span>
+              </h3>
 
-              <!-- Filter Pills -->
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button onclick="setTaskFilter('todas')" data-filter="todas" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white">Todas</button>
-                <button onclick="setTaskFilter('pendentes')" data-filter="pendentes" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-800/80 text-slate-300 hover:bg-slate-700">Pendentes</button>
-                <button onclick="setTaskFilter('shape')" data-filter="shape" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-800/80 text-slate-300 hover:bg-slate-700">💪 Shape</button>
-                <button onclick="setTaskFilter('intelecto')" data-filter="intelecto" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-800/80 text-slate-300 hover:bg-slate-700">🧠 Intelecto</button>
-                <button onclick="setTaskFilter('grind')" data-filter="grind" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-800/80 text-slate-300 hover:bg-slate-700">💰 Grind</button>
-                <button onclick="setTaskFilter('aura')" data-filter="aura" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-800/80 text-slate-300 hover:bg-slate-700">☀️ Aura</button>
+              <!-- Horizontal Scrollable Filter Pills -->
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+                <button onclick="setTaskFilter('todas')" data-filter="todas" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shrink-0">Todas</button>
+                <button onclick="setTaskFilter('pendentes')" data-filter="pendentes" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 shrink-0">Pendentes</button>
+                <button onclick="setTaskFilter('shape')" data-filter="shape" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 shrink-0">💪 Shape</button>
+                <button onclick="setTaskFilter('intelecto')" data-filter="intelecto" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 shrink-0">🧠 Intelecto</button>
+                <button onclick="setTaskFilter('grind')" data-filter="grind" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 shrink-0">💰 Grind</button>
+                <button onclick="setTaskFilter('aura')" data-filter="aura" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 shrink-0">☀️ Aura</button>
               </div>
             </div>
 
-            <!-- Tasks List -->
             <div id="tasks-list-container" class="space-y-2.5">
               <!-- Rendered via JS -->
             </div>
@@ -452,13 +556,84 @@
           A Grande Escalada do Wojak
         </h2>
         <p class="text-sm text-slate-400 mt-2 max-w-2xl mx-auto">
-          Sua jornada de transformação leva meses e anos de consistência real. Cada marco desbloqueia uma nova forma espiritual, estética e mental. Após o Nível 100, você entra na <strong class="text-purple-400">Ascensão Cósmica Infinita</strong>.
+          São <strong>20 estágios satíricos de evolução</strong> — um novo Wojak desbloqueado a cada <strong>5 níveis</strong> até o Nível 100 (~1,5 a 2 anos de disciplina real). Depois do 100, você entra no modo <strong class="text-purple-400">Prestígio Cósmico Infinito (★1, ★2...)</strong>.
         </p>
+        <div id="mountain-summit-tracker" class="mt-4 pt-4 border-t border-slate-800/80"></div>
       </div>
 
       <!-- Archetypes Grid -->
       <div id="archetypes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
         <!-- Rendered via JS -->
+      </div>
+    </section>
+
+        <!-- ==================== TAB: ROLETA DE ADEREÇOS ==================== -->
+    <section id="tab-roleta" class="tab-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Spinning Wheel & Ticket Controls (7 cols) -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-6 border border-purple-500/40 text-center space-y-5 relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/30">
+              🎰 Roleta Cosmética do Wojak
+            </span>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <span class="px-3 py-1 rounded-xl bg-slate-900 border border-purple-500/30 text-xs font-extrabold text-purple-300">
+                🎟️ Tickets: <span id="roleta-tickets-count">1</span>
+              </span>
+              <button onclick="watchRewardedVideoForTicket()" id="watch-ad-ticket-btn" class="px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition shadow-md">
+                🎬 Vídeo Grátis (+1 🎟️) [<span id="ad-tickets-remaining">2</span>/2]
+              </button>
+              <button onclick="buyRouletteTicket()" class="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+                +1 Ticket (350 🪙)
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="font-display font-black text-2xl sm:text-3xl text-white">Gire e Desbloqueie Adereços</h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Use Tickets comprados com suas <strong class="text-emerald-400">$WOJAK Coins</strong> para ganhar acessórios exclusivos que aparecem no seu avatar!
+            </p>
+          </div>
+
+          <!-- Wheel Visual Container -->
+          <div class="relative w-72 h-72 sm:w-80 sm:h-80 mx-auto my-2 flex items-center justify-center">
+            <!-- Top Pointer -->
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 text-3xl drop-shadow-[0_4px_6px_rgba(0,0,0,0.9)]">
+              🔻
+            </div>
+            <!-- Rotating SVG Wheel -->
+            <div id="roulette-wheel-spinner" class="w-full h-full rounded-full border-4 border-amber-400/80 shadow-[0_0_40px_rgba(168,85,247,0.4)] overflow-hidden roulette-wheel bg-slate-950">
+              <svg id="roulette-svg" viewBox="0 0 300 300" class="w-full h-full"></svg>
+            </div>
+            <!-- Center Spin Button -->
+            <button id="spin-roulette-btn" onclick="spinRoulette()" class="absolute z-20 w-20 h-20 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs uppercase tracking-wider border-4 border-slate-950 shadow-2xl transition active:scale-95 flex flex-col items-center justify-center">
+              <span>GIRAR</span>
+              <span class="text-[10px] font-extrabold">1 🎟️</span>
+            </button>
+          </div>
+
+          <div id="roulette-result-banner" class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300">
+            Compre tickets com suas moedas e clique em <strong>GIRAR</strong> para roletar adereços!
+          </div>
+        </div>
+
+        <!-- Right: Wardrobe / Equipped Accessories (5 cols) -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-6 border border-slate-800 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-display font-extrabold text-lg text-white">🎒 Guarda-Roupa de Adereços</h3>
+              <p class="text-xs text-slate-400">Equipe um adereço desbloqueado no seu Wojak.</p>
+            </div>
+            <button onclick="equipAccessory(null)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300">
+              Remover
+            </button>
+          </div>
+
+          <div id="wardrobe-grid" class="grid grid-cols-2 gap-3 max-h-[440px] overflow-y-auto pr-1">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
       </div>
     </section>
 
@@ -478,9 +653,28 @@
         </div>
 
         <div class="flex flex-wrap gap-2">
-          <button onclick="setLeagueFilter('todos')" data-league="todos" class="league-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition">Todos (Top 50)</button>
+          <button onclick="setLeagueFilter('todos')" data-league="todos" class="league-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition">Todos</button>
+          <button onclick="setLeagueFilter('amigos')" data-league="amigos" class="league-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">🤝 Só Amigos</button>
           <button onclick="setLeagueFilter('proximos')" data-league="proximos" class="league-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">🎯 Perto de Mim</button>
           <button onclick="setLeagueFilter('elite')" data-league="elite" class="league-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">👑 Elite (Nv. 70+)</button>
+        </div>
+      </div>
+
+      <!-- Offline Multiplayer Friend Code Box (Signed & Anti-Tamper Verified) -->
+      <div class="glass-card rounded-3xl p-5 border border-indigo-500/30 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <div class="lg:col-span-5 space-y-1">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-400">🤝 Duelo Entre Amigos (Sem Servidor)</span>
+          <h3 class="font-display font-extrabold text-base text-white">Importe o Wojak de um Amigo</h3>
+          <p class="text-xs text-slate-400">Copie seu código assinado (protegido contra edição) e envie no WhatsApp, ou cole o código de um amigo para competir na tabela.</p>
+        </div>
+        <div class="lg:col-span-7 flex flex-col sm:flex-row gap-2.5">
+          <button onclick="copyFriendCode()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs transition shrink-0 shadow-lg shadow-indigo-600/20">
+            📋 Copiar Meu Código
+          </button>
+          <input type="text" id="friend-code-input" placeholder="Cole aqui o código WJK1-... do seu amigo" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-emerald-500" />
+          <button onclick="importFriendCode()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition shrink-0">
+            ➕ Adicionar Rival
+          </button>
         </div>
       </div>
 
@@ -553,46 +747,99 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 5: ESTATÍSTICAS & CONQUISTAS ==================== -->
-    <section id="tab-stats" class="tab-section hidden space-y-6">
-      <!-- KPI Overview -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="glass-card rounded-3xl p-4 border border-slate-800">
-          <span class="text-xs text-slate-400 font-semibold">Missões Concluídas</span>
-          <p id="stat-tasks-done" class="font-display font-black text-2xl sm:text-3xl text-white mt-1">0</p>
+    <!-- ==================== TAB 5: PERFIL DO USUÁRIO & CONTRIBUIÇÕES ANUAIS ==================== -->
+    <section id="tab-perfil" class="tab-section hidden space-y-6">
+      <!-- User Profile Header Card -->
+      <div class="glass-card rounded-3xl p-6 border border-indigo-500/30 flex flex-col md:flex-row items-center md:items-start justify-between gap-6">
+        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+          <div id="profile-big-avatar" class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl overflow-hidden border-2 border-indigo-400/60 bg-slate-950 shadow-2xl shrink-0"></div>
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <h2 id="profile-username" class="font-display font-black text-2xl sm:text-3xl text-white">Guerreiro_Anon</h2>
+              <span id="profile-level-pill" class="px-3 py-1 rounded-full text-xs font-black bg-indigo-600 text-white">Nível 1</span>
+              <span id="profile-honor-pill" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">🛡️ Honra 100%</span>
+            </div>
+            <p id="profile-archetype-subtitle" class="text-sm font-bold text-indigo-300">Resto de Chorume Digital • Liga Chorume</p>
+            <p id="profile-bio-text" class="text-xs sm:text-sm text-slate-300 max-w-xl">
+              "Construindo disciplina um dia de cada vez na Grande Escalada."
+            </p>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+              <button onclick="openEditProfileModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700 transition">
+                ✏️ Editar Perfil & Bio
+              </button>
+              <button onclick="openShareCardModal()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition">
+                📸 Baixar Card de Perfil
+              </button>
+              <button onclick="switchTab('roleta')" class="px-3.5 py-1.5 rounded-xl bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/40 text-xs font-bold text-purple-200 transition">
+                🎩 Trocar Adereço (<span id="profile-accessories-count">0</span>)
+              </button>
+            </div>
+          </div>
         </div>
-        <div class="glass-card rounded-3xl p-4 border border-slate-800">
-          <span class="text-xs text-slate-400 font-semibold">Maior Ofensiva (Streak)</span>
-          <p id="stat-best-streak" class="font-display font-black text-2xl sm:text-3xl text-amber-400 mt-1">1 dia</p>
-        </div>
-        <div class="glass-card rounded-3xl p-4 border border-slate-800">
-          <span class="text-xs text-slate-400 font-semibold">Acertos Críticos</span>
-          <p id="stat-crits" class="font-display font-black text-2xl sm:text-3xl text-pink-400 mt-1">0</p>
-        </div>
-        <div class="glass-card rounded-3xl p-4 border border-slate-800">
-          <span class="text-xs text-slate-400 font-semibold">Chefes Derrotados</span>
-          <p id="stat-bosses" class="font-display font-black text-2xl sm:text-3xl text-red-400 mt-1">0</p>
+
+        <!-- Quick Profile KPIs -->
+        <div class="grid grid-cols-2 gap-3 w-full md:w-auto shrink-0">
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 text-center">
+            <span class="text-[11px] text-slate-400 font-semibold block">Missões Feitas</span>
+            <span id="stat-tasks-done" class="font-display font-black text-xl text-white">0</span>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 text-center">
+            <span class="text-[11px] text-slate-400 font-semibold block">Maior Streak</span>
+            <span id="stat-best-streak" class="font-display font-black text-xl text-amber-400">1 dia</span>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 text-center">
+            <span class="text-[11px] text-slate-400 font-semibold block">Críticos</span>
+            <span id="stat-crits" class="font-display font-black text-xl text-pink-400">0</span>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 text-center">
+            <span class="text-[11px] text-slate-400 font-semibold block">Adereços</span>
+            <span id="stat-accessories" class="font-display font-black text-xl text-purple-400">0/10</span>
+          </div>
         </div>
       </div>
 
-      <!-- Activity Heatmap (Last 28 Days) -->
-      <div class="glass-card rounded-3xl p-6 border border-slate-800">
-        <div class="flex items-center justify-between mb-4">
+      <!-- GitHub-Style 52-Week Annual Contribution Heatmap (Exact match to user screenshot) -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 border border-slate-800 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 class="font-display font-extrabold text-lg text-white">📅 Consistência dos Últimos 28 Dias</h3>
-            <p class="text-xs text-slate-400">Cada quadrado representa sua disciplina diária. Não quebre a corrente!</p>
+            <h3 class="font-display font-extrabold text-base sm:text-lg text-white">
+              📅 <span id="annual-contributions-total">0</span> missões concluídas nos últimos 12 meses
+            </h3>
+            <p class="text-xs text-slate-400">Histórico anual de consistência diária (52 semanas).</p>
           </div>
-          <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
             <span>Menos</span>
-            <span class="w-3 h-3 rounded bg-slate-800 inline-block"></span>
-            <span class="w-3 h-3 rounded bg-indigo-900 inline-block"></span>
-            <span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span>
-            <span class="w-3 h-3 rounded bg-emerald-400 inline-block"></span>
+            <span class="w-3 h-3 rounded-[2px] bg-[#161b22] border border-slate-800 inline-block"></span>
+            <span class="w-3 h-3 rounded-[2px] bg-[#0e4429] inline-block"></span>
+            <span class="w-3 h-3 rounded-[2px] bg-[#006d32] inline-block"></span>
+            <span class="w-3 h-3 rounded-[2px] bg-[#26a641] inline-block"></span>
+            <span class="w-3 h-3 rounded-[2px] bg-[#39d353] inline-block"></span>
             <span>Mais</span>
           </div>
         </div>
-        <div id="heatmap-grid" class="grid grid-cols-7 sm:grid-cols-14 gap-2">
-          <!-- Rendered via JS -->
+
+        <!-- Scrollable 52-week Matrix -->
+        <div class="overflow-x-auto pb-2">
+          <div class="inline-block min-w-full">
+            <!-- Months Row -->
+            <div id="github-months-row" class="flex text-[11px] text-slate-400 font-medium pl-8 mb-1.5 select-none"></div>
+            <div class="flex gap-2">
+              <!-- Weekday Labels (Mon, Wed, Fri) -->
+              <div class="flex flex-col justify-between text-[10px] text-slate-400 font-medium py-2 select-none w-6 shrink-0">
+                <span></span>
+                <span>Seg</span>
+                <span></span>
+                <span>Qua</span>
+                <span></span>
+                <span>Sex</span>
+                <span></span>
+              </div>
+              <!-- 53 Columns x 7 Rows Grid -->
+              <div id="github-heatmap-grid" class="flex gap-[3px]">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -614,7 +861,17 @@
       <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/40">
         ⚡ SUBIU DE NÍVEL!
       </span>
-      <div id="levelup-avatar-box" class="w-40 h-40 mx-auto my-4 rounded-2xl overflow-hidden border-2 border-amber-400 shadow-2xl bg-slate-950"></div>
+      <div id="levelup-morph-container" class="my-4 flex items-center justify-center gap-3">
+        <div id="levelup-prev-wrapper" class="hidden flex-col items-center gap-1">
+          <div id="levelup-prev-avatar-box" class="w-24 h-24 rounded-2xl overflow-hidden border border-slate-700 bg-slate-950 opacity-65 grayscale"></div>
+          <span class="text-[10px] font-bold text-slate-400 uppercase">Antes</span>
+        </div>
+        <span id="levelup-morph-arrow" class="hidden text-xl text-amber-400 font-black animate-pulse">➔</span>
+        <div class="flex flex-col items-center gap-1">
+          <div id="levelup-avatar-box" class="w-36 h-36 sm:w-40 sm:h-40 rounded-2xl overflow-hidden border-2 border-amber-400 shadow-2xl bg-slate-950 morph-reveal-anim"></div>
+          <span id="levelup-new-badge-lbl" class="hidden text-[10px] font-black text-amber-300 uppercase">Nova Forma!</span>
+        </div>
+      </div>
       <h2 class="font-display font-black text-3xl text-white">
         NÍVEL <span id="levelup-new-lvl" class="text-amber-400">2</span>
       </h2>
@@ -639,12 +896,18 @@
         <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
       </div>
 
-      <!-- Username Change -->
-      <div>
-        <label class="block text-xs font-bold text-slate-300 mb-1.5">Seu Apelido no Ranking</label>
-        <div class="flex gap-2">
-          <input type="text" id="settings-username-input" maxlength="22" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white outline-none focus:border-indigo-500" />
-          <button onclick="saveUsername()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">Salvar</button>
+      <!-- Username & Bio Change -->
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Seu Apelido no Ranking</label>
+          <input type="text" id="settings-username-input" maxlength="22" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Frase / Bio do Perfil</label>
+          <div class="flex gap-2">
+            <input type="text" id="settings-bio-input" maxlength="90" placeholder="Ex: Focado no shape, código e estudos!" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white outline-none focus:border-indigo-500" />
+            <button onclick="saveUsername()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shrink-0">Salvar Perfil</button>
+          </div>
         </div>
       </div>
 
@@ -654,16 +917,16 @@
           <span class="text-xs font-extrabold text-indigo-300 uppercase tracking-wider">🔮 Máquina do Tempo (Modo Demonstração)</span>
         </div>
         <p class="text-xs text-slate-300">
-          Quer testar como o site fica após meses ou anos de progresso? Salte para qualquer nível para ver os avatares Wojak evoluírem e ultrapassar rivais no ranking:
+          Quer testar como o site fica após meses ou anos de progresso? Salte para qualquer nível (nota: usar a máquina do tempo marca o perfil como <strong>Modo Sandbox</strong> no selo de Honra até resetar):
         </p>
         <div class="flex flex-wrap gap-2 pt-1">
-          <button onclick="simulateJumpToLevel(1)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">Nv. 1 (Chorume)</button>
-          <button onclick="simulateJumpToLevel(11)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-blue-300">Nv. 11 (Madrugada)</button>
-          <button onclick="simulateJumpToLevel(25)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-green-300">Nv. 25 (Sol)</button>
-          <button onclick="simulateJumpToLevel(51)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-orange-300">Nv. 51 (Academia)</button>
-          <button onclick="simulateJumpToLevel(71)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-yellow-300">Nv. 71 (Chad)</button>
-          <button onclick="simulateJumpToLevel(85)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300">Nv. 85 (Cripto)</button>
-          <button onclick="simulateJumpToLevel(100)" class="px-3 py-1.5 rounded-xl bg-purple-600/40 hover:bg-purple-600/60 border border-purple-400/50 text-xs font-bold text-purple-200">Nv. 100 (Singularidade)</button>
+          <button onclick="simulateJumpToLevel(1)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">Nv. 1 (Chorume)</button>
+          <button onclick="simulateJumpToLevel(10)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-blue-300">Nv. 10 (Madrugada)</button>
+          <button onclick="simulateJumpToLevel(25)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-green-300">Nv. 25 (Sol)</button>
+          <button onclick="simulateJumpToLevel(50)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-orange-300">Nv. 50 (Academia)</button>
+          <button onclick="simulateJumpToLevel(70)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-yellow-300">Nv. 70 (Chad)</button>
+          <button onclick="simulateJumpToLevel(85)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300">Nv. 85 (Cripto)</button>
+          <button onclick="simulateJumpToLevel(100)" class="px-2.5 py-1.5 rounded-xl bg-purple-600/40 hover:bg-purple-600/60 border border-purple-400/50 text-xs font-bold text-purple-200">Nv. 100 (Singularidade)</button>
         </div>
       </div>
 
@@ -671,6 +934,9 @@
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
         <button onclick="exportSaveData()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">
           💾 Copiar Backup (JSON)
+        </button>
+        <button onclick="importSaveData()" class="px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/35 text-xs font-bold text-indigo-200">
+          📥 Restaurar Backup
         </button>
         <button onclick="confirmResetProgress()" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-bold text-red-300">
           🗑️ Resetar Progresso
@@ -691,7 +957,140 @@
     </div>
   </div>
 
+    <!-- ==================== SHAREABLE WOJAK CARD MODAL ==================== -->
+  <div id="sharecard-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+    <div class="glass-card max-w-md w-full rounded-3xl p-6 border border-indigo-500/50 text-center space-y-4 animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-base text-white">📸 Card de Evolução (Stories / WhatsApp)</h3>
+        <button onclick="closeShareCardModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="bg-slate-950 p-2 rounded-2xl border border-slate-800 flex justify-center">
+        <canvas id="share-card-canvas" width="540" height="675" class="w-full max-w-[280px] rounded-xl shadow-2xl"></canvas>
+      </div>
+      <div class="flex gap-2.5">
+        <button onclick="downloadShareCard()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-xs shadow-lg transition">
+          ⬇️ Baixar Imagem PNG
+        </button>
+        <button onclick="copyFriendCode()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
+          📋 Copiar Código
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ANTI-CHEAT & HONOR AUDIT MODAL ==================== -->
+  <div id="honor-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+    <div class="glass-card max-w-lg w-full rounded-3xl p-6 border border-emerald-500/40 space-y-4 animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-lg text-white flex items-center gap-2">
+          🛡️ Sistema Anti-Burla & Integridade
+        </h3>
+        <button onclick="closeHonorModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="bg-slate-950/80 rounded-2xl p-4 border border-slate-800 flex items-center justify-between">
+        <div>
+          <span class="text-xs text-slate-400">Índice de Honra do Jogador</span>
+          <p id="honor-modal-status" class="font-display font-black text-xl text-emerald-400 mt-0.5">100% Íntegro (Verificado)</p>
+        </div>
+        <span id="honor-modal-badge" class="text-3xl">🛡️</span>
+      </div>
+      <ul class="space-y-2 text-xs text-slate-300">
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold">✓</span>
+          <span><strong>Maturação Mínima de Missão:</strong> Tarefas recém-criadas exigem tempo real de execução (30s a 60s) antes de poderem ser concluídas.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold">✓</span>
+          <span><strong>Anti-Spam & Cooldown:</strong> Cliques em sequência rápida são bloqueados e penalizam o índice de honra se insistidos.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold">✓</span>
+          <span><strong>Teto Diário Saudável (Fadiga de Farm):</strong> Acima de 1.200 XP base no mesmo dia, o ganho entra em retorno decrescente (25%) para impedir criação de 100 tarefas falsas.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold">✓</span>
+          <span><strong>Auditoria Temporal & Assinatura Criptográfica:</strong> Alterações manuais no relógio do sistema ou edição de código Base64 são detectadas e invalidadas.</span>
+        </li>
+      </ul>
+      <div id="honor-audit-log" class="bg-slate-950/70 rounded-xl p-3 border border-slate-800/80 text-[11px] text-slate-400 max-h-28 overflow-y-auto space-y-1">
+        <!-- Audit entries -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== REWARDED VIDEO AD PLACEHOLDER MODAL ==================== -->
+  <div id="rewarded-ad-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
+    <div class="glass-card max-w-md w-full rounded-3xl p-6 border-2 border-amber-400/60 text-center space-y-4 animate-pop">
+      <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+        🎬 Patrocínio da Escalada (SDK Ready)
+      </span>
+      <h3 class="font-display font-black text-xl text-white">Assistindo Anúncio Recompensado...</h3>
+      <p class="text-xs text-slate-300">
+        Enquanto o patrocinador paga as contas do servidor, você ganha <strong>+1 Ticket da Roleta</strong> sem gastar nada!
+      </p>
+      <div class="bg-slate-950 rounded-2xl p-6 border border-slate-800 flex flex-col items-center justify-center gap-2">
+        <span class="text-4xl animate-bounce">📺</span>
+        <span id="ad-countdown-text" class="font-display font-black text-2xl text-amber-400">5s</span>
+        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden mt-1">
+          <div id="ad-progress-bar" class="h-full bg-amber-400 transition-all duration-1000" style="width: 0%"></div>
+        </div>
+      </div>
+      <button id="claim-ad-ticket-btn" disabled onclick="claimRewardedAdTicket()" class="w-full py-3 rounded-xl bg-slate-800 text-slate-500 font-black text-xs uppercase tracking-wider transition">
+        Aguarde o fim do vídeo...
+      </button>
+    </div>
+  </div>
+
   <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
   <script src="app.js"></script>
+  <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./service-worker.js").catch(() => {}); }</script>
+
+  <!-- ==================== VIP & THEMES MODAL ==================== -->
+  <div id="vip-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+    <div class="glass-card max-w-md w-full rounded-3xl p-6 border border-amber-500/40 space-y-4 animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-lg text-amber-300">👑 Passe Chad VIP & Temas</h3>
+        <button onclick="closeVipModal()" aria-label="Fechar modal VIP" class="text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-300">
+        Desbloqueia temas visuais exclusivos, +15% de $WOJAK Coins e tickets bônus.
+      </p>
+      <div class="flex gap-2">
+        <input id="vip-key-input" type="text" placeholder="Ex: CHAD-VIP-2026" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white uppercase outline-none focus:border-amber-400" />
+        <button onclick="activateVipKey()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">Ativar</button>
+      </div>
+      <div class="pt-2 border-t border-slate-800 space-y-2">
+        <span class="text-[11px] font-bold text-slate-400 uppercase">Temas Visuais</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="setAppTheme('default')" class="py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 hover:border-indigo-400">🌌 Padrão</button>
+          <button onclick="setAppTheme('gold')" class="py-2 px-3 rounded-xl bg-amber-950/40 border border-amber-500/40 text-xs font-bold text-amber-300 hover:border-amber-400">👑 Ouro Chad</button>
+          <button onclick="setAppTheme('matrix')" class="py-2 px-3 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-xs font-bold text-emerald-300 hover:border-emerald-400">🟢 Matrix</button>
+          <button onclick="setAppTheme('cyberpunk')" class="py-2 px-3 rounded-xl bg-fuchsia-950/40 border border-fuchsia-500/40 text-xs font-bold text-fuchsia-300 hover:border-fuchsia-400">⚡ Cyberpunk</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CHAOS MYSTERY CHEST MODAL (VARIABLE REWARD) ==================== -->
+  <div id="chaoschest-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
+    <div class="glass-card max-w-sm w-full rounded-3xl p-6 border-2 border-purple-500/70 text-center space-y-4 animate-pop relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-b from-purple-600/20 via-pink-500/10 to-transparent pointer-events-none"></div>
+      <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-purple-500/25 text-purple-200 border border-purple-400/40">
+        🎲 DROP RARO DE DISCIPLINA!
+      </span>
+      <h3 class="font-display font-black text-xl text-white">Baú do Caos Encontrado!</h3>
+      <p id="chaos-chest-sub" class="text-xs text-slate-300">
+        Clique <strong>3 vezes</strong> no cristal para estilhaçá-lo e revelar sua recompensa surpresa!
+      </p>
+      <button id="chaos-chest-btn" onclick="hitChaosChest()" class="mx-auto w-32 h-32 rounded-3xl bg-slate-900/90 border-2 border-purple-400/60 shadow-2xl flex flex-col items-center justify-center gap-1 hover:scale-105 active:scale-95 transition cursor-pointer">
+        <span id="chaos-chest-icon" class="text-6xl select-none">🔮</span>
+        <span id="chaos-chest-hits" class="text-[11px] font-black text-purple-300">3 cliques</span>
+      </button>
+      <div id="chaos-chest-reward-box" class="hidden bg-slate-950/90 border border-emerald-400/50 rounded-2xl p-3.5 text-xs font-extrabold text-emerald-300"></div>
+      <button id="chaos-chest-close-btn" onclick="closeChaosChestModal()" class="hidden w-full py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-black text-xs uppercase tracking-wider">
+        Coletar Recompensa ✨
+      </button>
+    </div>
+  </div>
 </body>
 </html>
