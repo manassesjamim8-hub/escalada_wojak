@@ -1,0 +1,23 @@
+{
+  "name": "A Grande Escalada do Wojak",
+  "short_name": "Escalada Wojak",
+  "description": "Produtividade Gamificada RPG com 20 arquétipos evolutivos do Wojak",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

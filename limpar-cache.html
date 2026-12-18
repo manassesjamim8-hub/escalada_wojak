@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atualizar o jogo</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b0e14;color:#e2e8f0;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:20px}a{color:#a5b4fc}</style></head>
+<body><div><h2 id="t">Limpando versão antiga…</h2><p id="d">Seu progresso (XP, moedas, itens) <b>não</b> é apagado.</p></div>
+<script>
+(async () => {
+  try {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map((r) => r.unregister()));
+    const keys = await caches.keys();
+    await Promise.all(keys.map((k) => caches.delete(k)));
+    document.getElementById('t').textContent = '✅ Pronto! Versão atualizada.';
+    document.getElementById('d').innerHTML = 'Abrindo o jogo em 2 segundos… <a href="index.html">abrir agora</a>';
+    setTimeout(() => { location.href = 'index.html'; }, 2000);
+  } catch (e) {
+    document.getElementById('t').textContent = 'Não foi possível limpar automaticamente';
+    document.getElementById('d').innerHTML = 'Abra o jogo e pressione <b>Ctrl+Shift+R</b> duas vezes. <a href="index.html">Abrir</a>';
+  }
+})();
+</script></body></html>

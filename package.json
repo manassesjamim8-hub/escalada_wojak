@@ -1,0 +1,16 @@
+{
+  "name": "a-grande-escalada-do-wojak",
+  "version": "24.0.0",
+  "private": true,
+  "description": "A Grande Escalada do Wojak — PWA de produtividade gamificada (HTML/CSS/JS puros)",
+  "scripts": {
+    "build:css": "tailwindcss -c tools/tailwind/tailwind.config.js -i tools/tailwind/input.css -o tailwind.css --minify",
+    "build": "npm run build:css && node tools/tailwind/switch.mjs local",
+    "use-cdn": "node tools/tailwind/switch.mjs cdn",
+    "start": "npx --yes http-server . -p 8000 -c-1",
+    "test": "python3 tests/run.py"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}
