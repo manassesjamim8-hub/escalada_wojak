@@ -22,10 +22,11 @@
   const consent = (p) => $(p + '-consent').checked || (say('Marque que leu os Termos e a Privacidade.', true), false);
 
   let hasRow = false, optAt = null;
+  const flag = () => { try { optAt ? localStorage.setItem('wojak-optin', '1') : localStorage.removeItem('wojak-optin'); } catch (e) {} if (window.WojakRanking) { WojakRanking.sync(); WojakRanking.show(); } };
   async function loadProfile() {
     const { data, error } = await client.from('players').select('nickname,ranking_opt_in_at').maybeSingle();
     if (error) return say('Perfil indisponível agora. Rode a migração 001 do servidor.', true);
-    hasRow = !!data; optAt = data ? data.ranking_opt_in_at : null;
+    hasRow = !!data; optAt = data ? data.ranking_opt_in_at : null; flag();
     $('auth-nick').value = data ? data.nickname : '';
     $('auth-optin').checked = !!optAt;
   }
@@ -51,7 +52,9 @@
       if (!consent(p)) return;
       if (await start((c) => c.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } }))) say('Pronto! Abra o link que enviamos para o seu e-mail.');
     },
-    async logout() { const c = await load(); await c.auth.signOut(); paint(null); },
+    async logout() { const c = await load(); await c.auth.signOut(); optAt = null; flag(); paint(null); },
+    ready: async () => !!client && !!(await client.auth.getSession()).data.session,
+    rpc: (n, a) => client.rpc(n, a),
     async saveProfile() {
       const nickname = $('auth-nick').value.trim(), opt = $('auth-optin').checked;
       if (!/^[A-Za-z0-9_-]{3,20}$/.test(nickname)) return say('Apelido: 3 a 20 letras, números, _ ou -.', true);
@@ -60,14 +63,14 @@
         : client.from('players').insert({ nickname, ranking_opt_in_at: stamp, terms_version: '2026-12-17' });
       const { error } = await q;
       if (error) return say(why(error), true);
-      hasRow = true; optAt = stamp; say('Salvo!');
+      hasRow = true; optAt = stamp; flag(); say('Salvo!');
     },
     async deleteProfile() {
       if (!hasRow) return say('Você ainda não tem dados no ranking.', true);
       if (!confirm('Apagar seu apelido e seus dados do ranking? Seu progresso no aparelho não muda.')) return;
       const { error } = await client.from('players').delete().eq('id', (await client.from('players').select('id').single()).data?.id);
       if (error) return say(why(error), true);
-      hasRow = false; optAt = null; $('auth-nick').value = ''; $('auth-optin').checked = false; say('Dados do ranking apagados.');
+      hasRow = false; optAt = null; flag(); $('auth-nick').value = ''; $('auth-optin').checked = false; say('Dados do ranking apagados.');
     },
     guest() { try { localStorage.setItem(KEY, 'visitante'); } catch (e) {} const w = $('welcome'); if (w) w.remove(); },
     getUser: async () => (client ? (await client.auth.getUser()).data.user : null),
