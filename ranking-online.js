@@ -6,7 +6,7 @@
   const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
   const opted = () => { try { return localStorage.getItem('wojak-optin') === '1'; } catch (e) { return false; } };
   const day = () => new Date().toLocaleDateString('sv');
-  let busy = false;
+  let busy = false, lastErr = '', sent = 0;
 
   function scan() {
     if (!opted() || typeof state === 'undefined' || !Array.isArray(state.tasks)) return;
@@ -27,13 +27,15 @@
   }
 
   async function flush() {
-    if (busy || !opted() || !window.WojakAuth || !(await WojakAuth.ready())) return;
+    if (busy) return;
+    if (!opted() || !window.WojakAuth || !(await WojakAuth.ready())) return;
     busy = true;
     try {
       let s = load();
       while (s.out.length) {
         const { error } = await WojakAuth.rpc('log_event', s.out[0]);
-        if (error) break;
+        if (error) { lastErr = error.message || String(error.code); break; }
+        lastErr = ''; sent++;
         s = load(); s.out.shift(); save(s);
       }
     } finally { busy = false; }
@@ -43,6 +45,9 @@
   async function show() {
     const box = $('rk-list'), msg = $('rk-msg');
     if (!box) return;
+    scan(); await flush();
+    const d = $('rk-diag');
+    if (d) d.textContent = opted() ? 'Envio: ' + sent + ' enviados agora, ' + load().out.length + ' na fila' + (lastErr ? '. Erro: ' + lastErr : '.') : 'Você ainda não marcou a opção de aparecer no ranking.';
     if (!window.WojakAuth || !(await WojakAuth.ready())) { msg.textContent = 'Entre com uma conta e marque a opção de aparecer no ranking para participar.'; box.textContent = ''; return; }
     const { data, error } = await WojakAuth.rpc('weekly_ranking');
     if (error) { msg.textContent = 'Ranking indisponível agora.'; return; }
