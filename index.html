@@ -673,6 +673,13 @@
         </div>
         <div id="auth-user" class="hidden">
           <p class="text-xs text-slate-300 mt-1">Conectado como <b id="auth-email-out"></b>. Seu progresso continua no aparelho.</p>
+          <div class="mt-4 space-y-2">
+            <label class="text-xs text-slate-300">Apelido público (3 a 20 letras, números, _ ou -)
+              <input id="auth-nick" maxlength="20" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white"></label>
+            <label class="flex gap-2 text-xs text-slate-300"><input id="auth-optin" type="checkbox"> <span>Quero aparecer no ranking global com este apelido (ele ficará visível para outros jogadores quando o ranking abrir). Posso desmarcar quando quiser.</span></label>
+            <div class="flex gap-2 flex-wrap"><button onclick="WojakAuth.saveProfile()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Salvar</button>
+            <button onclick="WojakAuth.deleteProfile()" class="px-4 py-2 rounded-xl border border-rose-400/60 text-rose-300 text-xs font-bold">Apagar meus dados do ranking</button></div>
+          </div>
           <button onclick="WojakAuth.logout()" class="mt-3 px-4 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold">Sair</button>
         </div>
       </div>

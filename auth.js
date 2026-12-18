@@ -21,10 +21,20 @@
   const say = (t, bad) => { const m = $('auth-msg'); const w = $('w-msg'); if (w) { w.textContent = t; w.className = 'text-xs mt-2 ' + (bad ? 'text-rose-300' : 'text-emerald-300'); } if (m) { m.textContent = t; m.className = 'text-xs mt-2 ' + (bad ? 'text-rose-300' : 'text-emerald-300'); } };
   const consent = (p) => $(p + '-consent').checked || (say('Marque que leu os Termos e a Privacidade.', true), false);
 
+  let hasRow = false, optAt = null;
+  async function loadProfile() {
+    const { data, error } = await client.from('players').select('nickname,ranking_opt_in_at').maybeSingle();
+    if (error) return say('Perfil indisponível agora. Rode a migração 001 do servidor.', true);
+    hasRow = !!data; optAt = data ? data.ranking_opt_in_at : null;
+    $('auth-nick').value = data ? data.nickname : '';
+    $('auth-optin').checked = !!optAt;
+  }
+  const why = (e) => e.code === '23505' ? 'Esse apelido já está em uso.' : e.code === '23514' ? 'Apelido inválido.' : (e.message || 'Erro ao salvar.');
+
   function paint(user) {
     $('auth-guest').classList.toggle('hidden', !!user);
     $('auth-user').classList.toggle('hidden', !user);
-    if (user) $('auth-email-out').textContent = user.email || 'conta conectada';
+    if (user) { $('auth-email-out').textContent = user.email || 'conta conectada'; loadProfile(); }
   }
 
   async function start(fn) {
@@ -42,6 +52,23 @@
       if (await start((c) => c.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } }))) say('Pronto! Abra o link que enviamos para o seu e-mail.');
     },
     async logout() { const c = await load(); await c.auth.signOut(); paint(null); },
+    async saveProfile() {
+      const nickname = $('auth-nick').value.trim(), opt = $('auth-optin').checked;
+      if (!/^[A-Za-z0-9_-]{3,20}$/.test(nickname)) return say('Apelido: 3 a 20 letras, números, _ ou -.', true);
+      const stamp = opt ? (optAt || new Date().toISOString()) : null;
+      const q = hasRow ? client.from('players').update({ nickname, ranking_opt_in_at: stamp })
+        : client.from('players').insert({ nickname, ranking_opt_in_at: stamp, terms_version: '2026-12-17' });
+      const { error } = await q;
+      if (error) return say(why(error), true);
+      hasRow = true; optAt = stamp; say('Salvo!');
+    },
+    async deleteProfile() {
+      if (!hasRow) return say('Você ainda não tem dados no ranking.', true);
+      if (!confirm('Apagar seu apelido e seus dados do ranking? Seu progresso no aparelho não muda.')) return;
+      const { error } = await client.from('players').delete().eq('id', (await client.from('players').select('id').single()).data?.id);
+      if (error) return say(why(error), true);
+      hasRow = false; optAt = null; $('auth-nick').value = ''; $('auth-optin').checked = false; say('Dados do ranking apagados.');
+    },
     guest() { try { localStorage.setItem(KEY, 'visitante'); } catch (e) {} const w = $('welcome'); if (w) w.remove(); },
     getUser: async () => (client ? (await client.auth.getUser()).data.user : null),
   };
