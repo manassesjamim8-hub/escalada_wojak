@@ -18,7 +18,7 @@
       document.head.appendChild(s);
     });
   }
-  const say = (t, bad) => { const m = $('auth-msg'); const w = $('w-msg'); if (w) { w.textContent = t; w.className = 'text-xs mt-2 ' + (bad ? 'text-rose-300' : 'text-emerald-300'); } if (m) { m.textContent = t; m.className = 'text-xs mt-2 ' + (bad ? 'text-rose-300' : 'text-emerald-300'); } };
+  const say = (t, bad) => { for (const id of ['w-msg', 'auth-msg2']) { const w = $(id); if (w) { w.textContent = t; w.className = 'text-xs mt-2 ' + (bad ? 'text-rose-300' : 'text-emerald-300'); } } const m = $('auth-msg'); if (m) { m.textContent = t; m.className = 'text-xs mt-2 ' + (bad ? 'text-rose-300' : 'text-emerald-300'); } };
   const consent = (p) => $(p + '-consent').checked || (say('Marque que leu os Termos e a Privacidade.', true), false);
 
   let hasRow = false, optAt = null;
