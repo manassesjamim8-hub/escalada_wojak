@@ -4,6 +4,7 @@
   const cfg = window.WOJAK_SUPABASE || {};
   const ready = !!(cfg.url && cfg.key);
   const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+  const KEY = 'wojak-entrada';
   let client = null;
   const $ = (id) => document.getElementById(id);
 
@@ -17,8 +18,8 @@
       document.head.appendChild(s);
     });
   }
-  const say = (t, bad) => { const m = $('auth-msg'); if (m) { m.textContent = t; m.className = 'text-xs mt-2 ' + (bad ? 'text-rose-300' : 'text-emerald-300'); } };
-  const consent = () => $('auth-consent').checked || (say('Marque que leu os Termos e a Privacidade.', true), false);
+  const say = (t, bad) => { const m = $('auth-msg'); const w = $('w-msg'); if (w) { w.textContent = t; w.className = 'text-xs mt-2 ' + (bad ? 'text-rose-300' : 'text-emerald-300'); } if (m) { m.textContent = t; m.className = 'text-xs mt-2 ' + (bad ? 'text-rose-300' : 'text-emerald-300'); } };
+  const consent = (p) => $(p + '-consent').checked || (say('Marque que leu os Termos e a Privacidade.', true), false);
 
   function paint(user) {
     $('auth-guest').classList.toggle('hidden', !!user);
@@ -33,16 +34,33 @@
   }
 
   window.WojakAuth = {
-    async google() { if (consent()) start((c) => c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } })); },
-    async email() {
-      const email = $('auth-email').value.trim();
+    async google(p = 'auth') { if (consent(p)) start((c) => c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } })); },
+    async email(p = 'auth') {
+      const email = $(p + '-email').value.trim();
       if (!/^\S+@\S+\.\S+$/.test(email)) return say('Digite um e-mail válido.', true);
-      if (!consent()) return;
+      if (!consent(p)) return;
       if (await start((c) => c.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } }))) say('Pronto! Abra o link que enviamos para o seu e-mail.');
     },
     async logout() { const c = await load(); await c.auth.signOut(); paint(null); },
+    guest() { try { localStorage.setItem(KEY, 'visitante'); } catch (e) {} const w = $('welcome'); if (w) w.remove(); },
     getUser: async () => (client ? (await client.auth.getUser()).data.user : null),
   };
+
+  function welcome() {
+    const d = document.createElement('div');
+    d.id = 'welcome';
+    d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'w-title');
+    d.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:1.5rem;overflow:auto';
+    d.innerHTML = '<div style="max-width:24rem;width:100%" class="space-y-3 text-slate-200">' +
+      '<h2 id="w-title" class="font-display font-black text-2xl text-white">Bem-vindo à Grande Escalada</h2>' +
+      '<p class="text-sm text-slate-300">Entre com uma conta para o ranking global (em breve) ou jogue agora como visitante. O jogo é o mesmo nos dois casos.</p>' +
+      '<label class="flex gap-2 text-xs text-slate-300"><input id="w-consent" type="checkbox"> <span>Li e aceito os <a class="underline" href="termos.html" target="_blank">Termos</a> e a <a class="underline" href="privacidade.html" target="_blank">Privacidade</a>.</span></label>' +
+      '<button type="button" onclick="WojakAuth.google(\'w\')" class="w-full px-4 py-2 rounded-xl bg-white text-slate-900 text-sm font-bold">Entrar com Google</button>' +
+      '<div class="flex gap-2"><input id="w-email" type="email" autocomplete="email" placeholder="seu@email.com" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white"><button type="button" onclick="WojakAuth.email(\'w\')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">Receber link</button></div>' +
+      '<p id="w-msg" class="text-xs" role="status"></p>' +
+      '<button type="button" onclick="WojakAuth.guest()" class="w-full px-4 py-3 rounded-xl border border-slate-500 text-white text-sm font-bold">Jogar como visitante</button></div>';
+    document.body.appendChild(d);
+  }
 
   document.addEventListener('DOMContentLoaded', async () => {
     if (!$('auth-card')) return;
@@ -50,7 +68,11 @@
     // Só carrega a biblioteca se já existe sessão salva ou se a pessoa voltou do link/Google.
     const back = /access_token|code=/.test(location.hash + location.search);
     const saved = Object.keys(localStorage).some((k) => k.startsWith('sb-') && k.endsWith('-auth-token'));
+    let chosen = null;
+    try { chosen = localStorage.getItem(KEY); } catch (e) {}
+    if (!chosen && !back && !saved) welcome();
     if (back || saved) {
+      try { localStorage.setItem(KEY, 'conta'); } catch (e) {}
       try {
         const c = await load();
         c.auth.onAuthStateChange((_e, s) => paint(s && s.user));
