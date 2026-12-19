@@ -12,7 +12,7 @@
     if (!opted() || typeof state === 'undefined' || !Array.isArray(state.tasks)) return;
     const s = load();
     for (const t of state.tasks) {
-      const rec = t.type !== 'unica', key = rec ? t.id + ':' + day() : t.id;
+      const rec = t.type === 'diaria', key = rec ? t.id + ':' + day() : t.id;
       if (!t.completed && !s.seen[key]) {
         s.seen[key] = 1;
         s.out.push({ p_cid: crypto.randomUUID(), p_type: 'task_created', p_task: key, p_title: rec ? null : String(t.title || '').slice(0, 80), p_diff: t.difficulty });
@@ -32,6 +32,10 @@
     busy = true;
     try {
       let s = load();
+      if (typeof state !== 'undefined' && state.level && s.lvl !== state.level) {
+        const { error } = await WojakAuth.db().from('players').update({ level: state.level }).not('id', 'is', null);
+        if (!error) { s.lvl = state.level; save(s); }
+      }
       while (s.out.length) {
         const { error } = await WojakAuth.rpc('log_event', s.out[0]);
         if (error) { lastErr = error.message || String(error.code); break; }
@@ -42,30 +46,39 @@
   }
   const sync = () => { scan(); flush(); };
 
+  const vis = () => { const t = $('tab-ranking'); return !!t && !t.classList.contains('hidden') && !document.hidden; };
   async function show() {
     const box = $('rk-list'), msg = $('rk-msg');
     if (!box) return;
+    if (!window.WojakAuth || !(await WojakAuth.ready())) { msg.textContent = 'Entre com uma conta para participar do ranking.'; box.textContent = ''; return; }
     scan(); await flush();
-    const d = $('rk-diag');
-    if (d) d.textContent = opted() ? 'Envio: ' + sent + ' enviados agora, ' + load().out.length + ' na fila' + (lastErr ? '. Erro: ' + lastErr : '.') : 'Você ainda não marcou a opção de aparecer no ranking.';
-    if (!window.WojakAuth || !(await WojakAuth.ready())) { msg.textContent = 'Entre com uma conta e marque a opção de aparecer no ranking para participar.'; box.textContent = ''; return; }
+    if (!opted()) { msg.textContent = 'Você saiu do ranking. Para voltar, marque a opção no cartão Conta.'; box.textContent = ''; return; }
     const { data, error } = await WojakAuth.rpc('weekly_ranking');
     if (error) { msg.textContent = 'Ranking indisponível agora.'; return; }
-    msg.textContent = data.length ? 'Semana atual (segunda a domingo, horário de Brasília).' : 'Ninguém pontuou ainda nesta semana.';
+    msg.textContent = data.length ? 'Semana atual (segunda a domingo, horário de Brasília). Atualiza sozinho.' : 'Ninguém pontuou ainda nesta semana. Conclua uma missão!';
     box.textContent = '';
     for (const r of data) {
+      const arch = getArchetypeForLevel(r.level || 1), tier = ARCHETYPES.indexOf(arch) / (ARCHETYPES.length - 1);
       const li = document.createElement('li');
-      li.className = 'flex justify-between text-sm py-1 ' + (r.me ? 'text-amber-300 font-bold' : 'text-slate-200');
-      const a = document.createElement('span'), b = document.createElement('span');
-      a.textContent = r.pos + '. ' + r.nickname + (r.me ? ' (você)' : '');
-      b.textContent = r.points + ' pts';
-      li.append(a, b); box.append(li);
+      li.className = 'rk-row' + (r.me ? ' me' : '');
+      const pos = document.createElement('div'); pos.className = 'rk-pos'; pos.textContent = ['🥇', '🥈', '🥉'][r.pos - 1] || r.pos;
+      const av = document.createElement('div');
+      av.className = 'rk-av' + (tier >= 0.3 ? ' t2' : '') + (tier >= 0.6 ? ' t3' : '') + (tier >= 0.85 ? ' t4' : '');
+      av.style.setProperty('--c', arch.color); av.style.setProperty('--t', tier.toFixed(2));
+      const inner = document.createElement('div'); inner.className = 'rk-in'; inner.innerHTML = getWojakSVG(arch.id);   // arte do jogo, sem texto do usuário
+      av.append(inner);
+      const info = document.createElement('div'); info.className = 'rk-info';
+      const b = document.createElement('b'); b.textContent = r.nickname + (r.me ? ' (você)' : '');
+      const sm = document.createElement('small'); sm.textContent = 'Nv. ' + (r.level || 1) + ' · ' + arch.name;
+      info.append(b, sm);
+      const pts = document.createElement('div'); pts.className = 'rk-pts'; pts.textContent = r.points + ' pts';
+      li.append(pos, av, info, pts); box.append(li);
     }
   }
 
   window.WojakRanking = { sync, show };
   Hooks.on('afterRender', () => { try { sync(); } catch (e) {} });
   Hooks.on('afterSwitchTab', () => { const t = $('tab-ranking'); if (t && !t.classList.contains('hidden')) show(); });
-  setInterval(flush, 60000);
+  setInterval(() => { vis() ? show() : flush(); }, 30000);
   document.addEventListener('DOMContentLoaded', () => setTimeout(sync, 3000));
 })();

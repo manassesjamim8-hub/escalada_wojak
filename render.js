@@ -19,7 +19,8 @@ function renderAllCore() {
   renderRanking();
   renderShop();
   renderRoulette();
-  renderProfileAndGithubHeatmap();
+  const pf = document.getElementById('tab-perfil');
+  if (!pf || !pf.classList.contains('hidden')) renderProfileAndGithubHeatmap();   // pesado: só com a aba aberta
 }
 
 function renderAll() {

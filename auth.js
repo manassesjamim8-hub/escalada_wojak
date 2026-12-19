@@ -29,6 +29,31 @@
     hasRow = !!data; optAt = data ? data.ranking_opt_in_at : null; flag();
     $('auth-nick').value = data ? data.nickname : '';
     $('auth-optin').checked = !!optAt;
+    if (!data) askNick();
+  }
+  // Logo após entrar, pede o apelido e já coloca a pessoa no ranking (aviso claro; dá para sair no cartão Conta).
+  function askNick() {
+    if ($('nick-modal') || sessionStorage.getItem('wojak-nick-skip')) return;
+    const d = document.createElement('div');
+    d.id = 'nick-modal'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'n-title');
+    d.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(2,6,23,.92);display:flex;align-items:center;justify-content:center;padding:1.5rem;overflow:auto';
+    d.innerHTML = '<div style="max-width:24rem;width:100%" class="space-y-3 text-slate-200"><h2 id="n-title" class="font-display font-black text-2xl text-white">Escolha seu apelido</h2>' +
+      '<p class="text-sm text-slate-300">Ao confirmar, você entra no <b>ranking global</b> e o apelido fica <b>visível para outros jogadores</b>. Você pode sair quando quiser, no cartão Conta.</p>' +
+      '<input id="n-nick" maxlength="20" autocomplete="off" placeholder="Ex.: Wojak_Raiz" class="w-full px-3 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white">' +
+      '<p class="text-xs text-slate-400">3 a 20 letras (sem acento), números, _ ou -</p><p id="n-msg" class="text-xs text-rose-300" role="alert"></p>' +
+      '<button type="button" id="n-ok" class="w-full px-4 py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold">Entrar no ranking</button>' +
+      '<button type="button" id="n-skip" class="w-full px-4 py-2 rounded-xl text-slate-400 text-xs">Agora não</button></div>';
+    document.body.appendChild(d);
+    $('n-skip').onclick = () => { try { sessionStorage.setItem('wojak-nick-skip', '1'); } catch (e) {} d.remove(); };
+    $('n-ok').onclick = async () => {
+      const nickname = $('n-nick').value.trim();
+      if (!/^[A-Za-z0-9_-]{3,20}$/.test(nickname)) { $('n-msg').textContent = 'Apelido: 3 a 20 letras, números, _ ou -.'; return; }
+      const stamp = new Date().toISOString();
+      const { error } = await client.from('players').insert({ nickname, ranking_opt_in_at: stamp, terms_version: '2026-12-17' });
+      if (error) { $('n-msg').textContent = why(error); return; }
+      hasRow = true; optAt = stamp; $('auth-nick').value = nickname; $('auth-optin').checked = true; flag(); d.remove();
+    };
+    $('n-nick').focus();
   }
   const why = (e) => e.code === '23505' ? 'Esse apelido já está em uso.' : e.code === '23514' ? 'Apelido inválido.' : (e.message || 'Erro ao salvar.');
 
@@ -55,6 +80,7 @@
     async logout() { const c = await load(); await c.auth.signOut(); optAt = null; flag(); paint(null); },
     ready: async () => !!client && !!(await client.auth.getSession()).data.session,
     rpc: (n, a) => client.rpc(n, a),
+    db: () => client,
     async saveProfile() {
       const nickname = $('auth-nick').value.trim(), opt = $('auth-optin').checked;
       if (!/^[A-Za-z0-9_-]{3,20}$/.test(nickname)) return say('Apelido: 3 a 20 letras, números, _ ou -.', true);

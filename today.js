@@ -20,7 +20,8 @@
   ];
 
   /* ---------- cartão Hoje ---------- */
-  let pickerOpen = false, firstRender = true;
+  let pickerOpen = false, firstRender = true, open = false;
+  try { open = localStorage.getItem('wojak-hoje') === '1'; } catch (e) {}
   const dash = $('tab-dashboard'), strip = $('boss-strip');
   let card = $('today-card');
   if (!card && dash) {
@@ -68,9 +69,10 @@
     const items = p.ids.map(byId).filter(Boolean);
     const done = items.filter((t) => t.completed).length, total = items.length;
     const cands = candidates(p), d = new Date();
-    let html = '<div class="td-head"><div><b>📅 Hoje</b><small>' + WEEKDAYS[dow()] + ', ' + d.getDate() + ' de ' + MONTHS[d.getMonth()] + '</small></div>' +
-      '<span class="td-count" aria-live="polite">' + done + '/' + (total || 3) + '</span></div>' +
+    let html = '<button type="button" class="td-head" onclick="todayToggle()" aria-expanded="' + open + '"><div><b>📅 Hoje</b><small>' + WEEKDAYS[dow()] + ', ' + d.getDate() + ' de ' + MONTHS[d.getMonth()] + '</small></div>' +
+      '<span class="td-count" aria-live="polite">' + done + '/' + (total || 3) + '</span><span class="td-chev" aria-hidden="true">' + (open ? '▴' : '▾') + '</span></button>' +
       '<div class="td-bar"><i style="width:' + (total ? Math.round((done / total) * 100) : 0) + '%"></i></div>';
+    if (open) {
     html += items.map(row).join('');
     if (total < 3 && cands.length) {
       html += '<button type="button" class="td-add" onclick="todayPicker()">＋ Escolher missão do dia (' + (3 - total) + ' vaga' + (3 - total > 1 ? 's' : '') + ')</button>';
@@ -82,6 +84,7 @@
     }
     if (total && done === total) html += '<p class="td-win">🏆 Dia vencido! Todas as missões de hoje cumpridas.</p>';
     else if (total) html += '<p class="td-hint">Faça de verdade, depois marque. Faltam ' + (total - done) + ' para vencer o dia.</p>';
+    }
     card.innerHTML = html;
 
     if (total && done === total && !p.celebrated) {
@@ -90,6 +93,8 @@
     }
     firstRender = false;
   };
+
+  window.todayToggle = function () { open = !open; try { localStorage.setItem('wojak-hoje', open ? '1' : '0'); } catch (e) {} renderToday(); };
 
   // missão nova que é do dia entra sozinha no plano quando há vaga
   function autoAdd(task) {
